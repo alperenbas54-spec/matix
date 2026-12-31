@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geometri Ustası</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hidden { display: none !important; }
+
+    h1 {
+      font-size: 2rem;
+      text-align: center;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .difficulty-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .diff-btn {
+      background: var(--card-light);
+      color: var(--text);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 12px 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .diff-btn:hover {
+      background: #475569;
+    }
+
+    .diff-btn.active {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.4);
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 24px -5px rgba(56, 189, 248, 0.5);
+    }
+
+    .primary-btn:active { transform: translateY(0); }
+
+    .highscore-box {
+      text-align: center;
+      margin-top: 18px;
+      color: var(--warning);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      background: var(--card-light);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--card-light);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+      transition: width 0.2s linear;
+    }
+
+    .shape-stage {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 18px;
+      height: 210px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 12px;
+    }
+
+    .shape-stage svg {
+      width: 100%;
+      height: 100%;
+      max-width: 280px;
+      max-height: 190px;
+    }
+
+    .question-text {
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      line-height: 1.4;
+      min-height: 50px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .option-btn {
+      background: var(--card-light);
+      color: var(--text);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #475569;
+      border-color: var(--primary);
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--success);
+      color: #4ade80;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #f87171;
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    .feedback {
+      text-align: center;
+      margin-top: 14px;
+      font-weight: 700;
+      min-height: 24px;
+      font-size: 1rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+
+    .stat-card {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .stat-card strong {
+      font-size: 1.4rem;
+      color: var(--primary);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <!-- BAŞLANGIÇ EKRANI -->
+    <div id="start-screen">
+      <h1>Geometri Ustası</h1>
+      <p class="subtitle">Alan, çevre ve açı sorularıyla hızını ve bilginı test et!</p>
+
+      <div class="difficulty-group">
+        <button class="diff-btn active" data-diff="easy">Kolay<br><small>60 sn</small></button>
+        <button class="diff-btn" data-diff="medium">Orta<br><small>50 sn</small></button>
+        <button class="diff-btn" data-diff="hard">Zor<br><small>45 sn</small></button>
+      </div>
+
+      <button id="start-btn" class="primary-btn">Oyunu Başlat</button>
+      <div class="highscore-box" id="menu-highscore">En Yüksek Skor: 0</div>
+    </div>
+
+    <!-- OYUN EKRANI -->
+    <div id="game-screen" class="hidden">
+      <div class="hud">
+        <div class="badge">⭐ Skor: <span id="score">0</span></div>
+        <div class="badge">🔥 Seri: <span id="combo">0</span></div>
+        <div class="badge">⏱️ <span id="timer">60</span>s</div>
+      </div>
+
+      <div class="timer-bar-bg">
+        <div class="timer-bar-fill" id="timer-bar"></div>
+      </div>
+
+      <div class="shape-stage" id="shape-stage"></div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options-grid" id="options-grid"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- BİTİŞ EKRANI -->
+    <div id="end-screen" class="hidden">
+      <h1>Süre Doldu!</h1>
+      <p class="subtitle" id="end-message">Harika bir performans sergiledin!</p>
+
+      <div class="stats-grid">
+        <div class="stat-card"><span>Toplam Skor</span><strong id="final-score">0</strong></div>
+        <div class="stat-card"><span>En Yüksek Skor</span><strong id="final-highscore">0</strong></div>
+        <div class="stat-card"><span>Doğru Cevap</span><strong id="final-correct">0</strong></div>
+        <div class="stat-card"><span>Maks. Seri</span><strong id="final-combo">0</strong></div>
+      </div>
+
+      <button id="restart-btn" class="primary-btn">Tekrar Oyna</button>
+    </div>
+  </div>
+
+  <script>
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const endScreen = document.getElementById('end-screen');
+    const diffBtns = document.querySelectorAll('.diff-btn');
+    const startBtn = document.getElementById('start-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const menuHighscoreEl = document.getElementById('menu-highscore');
+
+    const scoreEl = document.getElementById('score');
+    const comboEl = document.getElementById('combo');
+    const timerEl = document.getElementById('timer');
+    const timerBar = document.getElementById('timer-bar');
+    const shapeStage = document.getElementById('shape-stage');
+    const questionText = document.getElementById('question-text');
+    const optionsGrid = document.getElementById('options-grid');
+    const feedbackEl = document.getElementById('feedback');
+
+    let difficulty = 'easy';
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let correctCount = 0;
+    let timeLeft = 60;
+    let totalTime = 60;
+    let timerInterval = null;
+    let currentAnswer = null;
+    let isLocked = false;
+    let highScore = Number(localStorage.getItem('geo_master_highscore') || 0);
+
+    menuHighscoreEl.textContent = `En Yüksek Skor: ${highScore}`;
+
+    // Web Audio API Ses Efektleri
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type = 'sine', duration = 0.15) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 'sine', 0.12);
+      setTimeout(() => playTone(659.25, 'sine', 0.18), 80);
+    }
+
+    function playWrongSound() {
+      playTone(220, 'sawtooth', 0.25);
+    }
+
+    // Konfeti Efekti
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnConfetti() {
+      const colors = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#f43f5e'];
+      for (let i = 0; i < 28; i++) {
+        particles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2,
+          vx: (Math.random() - 0.5) * 10,
+          vy: (Math.random() - 0.7) * 10,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 60
+        });
+      }
+    }
+
+    function updateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.life--;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    updateConfetti();
+
+    // Zorluk Seçimi
+    diffBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        diffBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        difficulty = btn.dataset.diff;
+      });
+    });
+
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateOptions(correct, unit = '') {
+      const set = new Set([correct]);
+      while (set.size < 4) {
+        const delta = rand(1, Math.max(5, Math.round(correct * 0.25)));
+        const candidate = correct + (Math.random() > 0.5 ? delta : -delta);
+        if (candidate > 0) set.add(candidate);
+      }
+      return Array.from(set)
+        .sort(() => Math.random() - 0.5)
+        .map(val => ({ value: val, label: `${val}${unit}` }));
+    }
+
+    function createQuestion() {
+      const types = difficulty === 'easy'
+        ? ['square_area', 'square_perim', 'rect_area', 'rect_perim', 'tri_angle']
+        : difficulty === 'medium'
+          ? ['square_area', 'rect_area', 'tri_area', 'tri_angle', 'circle_area', 'circle_perim']
+          : ['tri_area', 'tri_angle', 'circle_area', 'circle_perim', 'rect_perim'];
+
+      const type = types[rand(0, types.length - 1)];
+      const maxVal = difficulty === 'easy' ? 10 : difficulty === 'medium' ? 15 : 20;
+
+      if (type === 'square_area' || type === 'square_perim') {
+        const a = rand(3, maxVal);
+        const isArea = type === 'square_area';
+        const ans = isArea ? a * a : 4 * a;
+        const unit = isArea ? ' cm²' : ' cm';
+        return {
+          text: isArea ? `Kenar uzunluğu ${a} cm olan karenin ALANI kaç cm²'dir?` : `Kenar uzunluğu ${a} cm olan karenin ÇEVRESİ kaç cm'dir?`,
+          answer: ans,
+          unit,
+          svg: `<svg viewBox="0 0 240 160">
+            <rect x="65" y="25" width="110" height="110" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="3" rx="4"/>
+            <text x="120" y="152" fill="#f8fafc" font-size="16" font-weight="bold" text-anchor="middle">${a} cm</text>
+            <text x="48" y="85" fill="#94a3b8" font-size="14" text-anchor="end">${a} cm</text>
+          </svg>`
+        };
+      }
+
+      if (type === 'rect_area' || type === 'rect_perim') {
+        const w = rand(5, maxVal + 2);
+        const h = rand(2, Math.max(3, w - 2));
+        const isArea = type === 'rect_area';
+        const ans = isArea ? w * h : 2 * (w + h);
+        const unit = isArea ? ' cm²' : ' cm';
+        return {
+          text: isArea ? `Kısa kenarı ${h} cm, uzun kenarı ${w} cm olan dikdörtgenin ALANI kaç cm²'dir?` : `Kenarları ${h} cm ve ${w} cm olan dikdörtgenin ÇEVRESİ kaç cm'dir?`,
+          answer: ans,
+          unit,
+          svg: `<svg viewBox="0 0 240 160">
+            <rect x="40" y="35" width="160" height="90" fill="rgba(129,140,248,0.2)" stroke="#818cf8" stroke-width="3" rx="4"/>
+            <text x="120" y="145" fill="#f8fafc" font-size="16" font-weight="bold" text-anchor="middle">${w} cm</text>
+            <text x="30" y="85" fill="#f8fafc" font-size="15" font-weight="bold" text-anchor="end">${h}</text>
+          </svg>`
+        };
+      }
+
+      if (type === 'tri_area') {
+        const b = rand(2, Math.floor(maxVal / 2)) * 2;
+        const h = rand(3, maxVal);
+        const ans = (b * h) / 2;
+        return {
+          text: `Tabanı ${b} cm ve yüksekliği ${h} cm olan üçgenin ALANI kaç cm²'dir?`,
+          answer: ans,
+          unit: ' cm²',
+          svg: `<svg viewBox="0 0 240 160">
+            <polygon points="120,22 40,132 200,132" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="3"/>
+            <line x1="120" y1="22" x2="120" y2="132" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6,4"/>
+            <text x="128" y="84" fill="#f59e0b" font-size="15" font-weight="bold">h = ${h} cm</text>
+            <text x="120" y="152" fill="#f8fafc" font-size="16" font-weight="bold" text-anchor="middle">taban = ${b} cm</text>
+          </svg>`
+        };
+      }
+
+      if (type === 'tri_angle') {
+        const a = rand(30, 80);
+        const b = rand(30, 80);
+        const c = 180 - (a + b);
+        return {
+          text: `İki iç açısı ${a}° ve ${b}° olan üçgenin verilmeyen iç açısı (x) kaç derecedir?`,
+          answer: c,
+          unit: '°',
+          svg: `<svg viewBox="0 0 240 160">
+            <polygon points="120,20 35,135 205,135" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="3"/>
+            <text x="120" y="54" fill="#38bdf8" font-size="18" font-weight="bold" text-anchor="middle">x°</text>
+            <text x="68" y="124" fill="#f8fafc" font-size="15" font-weight="bold">${a}°</text>
+            <text x="150" y="124" fill="#f8fafc" font-size="15" font-weight="bold">${b}°</text>
+          </svg>`
+        };
+      }
+
+      const r = rand(2, difficulty === 'hard' ? 10 : 6);
+      const isArea = type === 'circle_area';
+      const ans = isArea ? 3 * r * r : 2 * 3 * r;
+      return {
+        text: isArea ? `Yarıçapı ${r} cm olan dairenin ALANI kaç cm²'dir? (π = 3 alınız)` : `Yarıçapı ${r} cm olan çemberin ÇEVRESİ kaç cm'dir? (π = 3 alınız)`,
+        answer: ans,
+        unit: isArea ? ' cm²' : ' cm',
+        svg: `<svg viewBox="0 0 240 160">
+          <circle cx="120" cy="80" r="56" fill="rgba(244,63,94,0.15)" stroke="#f43f5e" stroke-width="3"/>
+          <line x1="120" y1="80" x2="176" y2="80" stroke="#f8fafc" stroke-width="2.5"/>
+          <circle cx="120" cy="80" r="4" fill="#f8fafc"/>
+          <text x="148" y="72" fill="#f8fafc" font-size="15" font-weight="bold" text-anchor="middle">r=${r}</text>
+        </svg>`
+      };
+    }
+
+    function nextQuestion() {
+      isLocked = false;
+      feedbackEl.textContent = '';
+      const q = createQuestion();
+      currentAnswer = q.answer;
+      shapeStage.innerHTML = q.svg;
+      questionText.textContent = q.text;
+      optionsGrid.innerHTML = '';
+
+      const options = generateOptions(q.answer, q.unit);
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => handleAnswer(btn, opt.value));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedBtn, value) {
+      if (isLocked) return;
+      isLocked = true;
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      if (value === currentAnswer) {
+        selectedBtn.classList.add('correct');
+        combo++;
+        correctCount++;
+        if (combo > maxCombo) maxCombo = combo;
+        const points = 10 + (combo - 1) * 5;
+        score += points;
+        scoreEl.textContent = score;
+        comboEl.textContent = combo;
+        feedbackEl.style.color = '#4ade80';
+        feedbackEl.textContent = `Doğru! +${points} puan${combo >= 3 ? ' 🔥' : ''}`;
+        playCorrectSound();
+        spawnConfetti();
+      } else {
+        selectedBtn.classList.add('wrong');
+        buttons.forEach(b => {
+          if (parseInt(b.textContent) === currentAnswer) b.classList.add('correct');
+        });
+        combo = 0;
+        comboEl.textContent = combo;
+        feedbackEl.style.color = '#f87171';
+        feedbackEl.textContent = `Yanlış! Doğru cevap: ${currentAnswer}`;
+        playWrongSound();
+      }
+
+      setTimeout(() => {
+        if (timeLeft > 0) nextQuestion();
+      }, 950);
+    }
+
+    function startGame() {
+      score = 0;
+      combo = 0;
+      maxCombo = 0;
+      correctCount = 0;
+      totalTime = difficulty === 'easy' ? 60 : difficulty === 'medium' ? 50 : 45;
+      timeLeft = totalTime;
+
+      scoreEl.textContent = score;
+      comboEl.textContent = combo;
+      timerEl.textContent = timeLeft;
+      timerBar.style.width = '100%';
+
+      startScreen.classList.add('hidden');
+      endScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+
+      nextQuestion();
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        timerBar.style.width = `${(timeLeft / totalTime) * 100}%`;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(timerInterval);
+      gameScreen.classList.add('hidden');
+      endScreen.classList.remove('hidden');
+
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem('geo_master_highscore', highScore);
+        document.getElementById('end-message').textContent = '🎉 Tebrikler! Yeni rekor kırdın!';
+      } else {
+        document.getElementById('end-message').textContent = 'Güzel oyun! Biraz daha pratikle rekoru kırabilirsin.';
+      }
+
+      document.getElementById('final-score').textContent = score;
+      document.getElementById('final-highscore').textContent = highScore;
+      document.getElementById('final-correct').textContent = correctCount;
+      document.getElementById('final-combo').textContent = maxCombo;
+      menuHighscoreEl.textContent = `En Yüksek Skor: ${highScore}`;
+    }
+
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', () => {
+      endScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
